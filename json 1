@@ -1,0 +1,77 @@
+{
+  "name": "Pedidos - Guardar en MySQL",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "pedidos",
+        "options": {}
+      },
+      "id": "Webhook_Node",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": "pedidos",
+        "columns": [
+          "numeroOrden",
+          "estadoOrden",
+          "estadoEntrega",
+          "cliente",
+          "email",
+          "telefono",
+          "direccion",
+          "total",
+          "moneda",
+          "servicioEntrega"
+        ],
+        "updateKey": "numeroOrden"
+      },
+      "id": "MySQL_Node",
+      "name": "MySQL - Guardar Pedido",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2,
+      "position": [550, 300],
+      "credentials": {
+        "mySql": {
+          "id": "REEMPLAZAR_CON_TU_CREDENCIAL",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "responseMode": "onReceived",
+        "responseData": "Send custom response",
+        "options": {},
+        "responseBody": "{\"status\":\"ok\",\"message\":\"Pedido recibido y guardado correctamente\"}"
+      },
+      "id": "Respond_Node",
+      "name": "Responder al Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [{ "node": "MySQL - Guardar Pedido", "type": "main", "index": 0 }]
+      ]
+    },
+    "MySQL - Guardar Pedido": {
+      "main": [
+        [{ "node": "Responder al Webhook", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "workflow_pedidos_mysql"
+}
